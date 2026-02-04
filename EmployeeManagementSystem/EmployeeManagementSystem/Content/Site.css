@@ -1,0 +1,16 @@
+﻿body {
+    background-color: #121212;
+    color: #ffffff;
+}
+
+.navbar, .dropdown-menu {
+    background-color: #1f1f1f;
+}
+
+a.nav-link, .dropdown-item {
+    color: #ffffff !important;
+}
+
+    a.nav-link:hover, .dropdown-item:hover {
+        background-color: #333333;
+    }

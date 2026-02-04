@@ -1,0 +1,188 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Site.Master.cs" Inherits="EmployeeManagementSystem.Site" %>
+
+<!DOCTYPE html>
+<html lang="en">
+<head runat="server">
+    <meta charset="UTF-8">
+    <title>Employee Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Toastr CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet" />
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background-color: #f5f7fa;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .nav-link {
+            color: #ddd !important;
+        }
+
+            .nav-link:hover {
+                color: #fff !important;
+                text-decoration: underline;
+            }
+
+        .navbar {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: #343a40;
+            color: #fff;
+            padding: 10px 0;
+            text-align: center;
+        }
+    </style>
+    <asp:ContentPlaceHolder ID="head" runat="server" />
+</head>
+<body>
+    <form id="form1" runat="server">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="Dashboard.aspx">EMS</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarContent">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <% if (Session["Username"] != null)
+                            { %>
+                        <li class="nav-item">
+                            <a class="nav-link" href="Dashboard.aspx">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class=" nav-link"  href="AddEmployee.aspx">Add Employee</a>
+                        </li>
+                        <li class="nav-item">
+                            <a href="AuditLog.aspx" class="nav-link btn btn-outline-secondary">View Deletion Logs</a>
+                        </li>
+                        <% } %>
+                    </ul>
+                    <ul class="navbar-nav ms-auto">
+                        <% if (Session["Username"] != null)
+                            { %>
+                        <li class="nav-item">
+                            <span class="navbar-text me-3 text-light">Hello, <strong><%= Session["Username"] %></strong></span>
+                        </li>
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" onclick="showLogoutConfirm()">Logout</a>
+
+                        </li>
+                        <% }
+                            else
+                            { %>
+                        <li class="nav-item">
+                            <a class="nav-link" href="Login.aspx">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="Register.aspx">Register</a>
+                        </li>
+                        <% } %>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main content area -->
+        <div class="container mt-4 mb-5">
+            <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <small>© <%= DateTime.Now.Year %> Employee Management System</small>
+        </footer>
+        <!-- Toast Container -->
+        <div aria-live="polite" aria-atomic="true" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+            <div id="toastContainer" runat="server"></div>
+        </div>
+
+        <!-- Logout Confirmation Modal -->
+        <div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-labelledby="logoutConfirmModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow">
+                    <div class="modal-header bg-warning text-dark">
+                        <h5 class="modal-title" id="logoutConfirmModalLabel">Confirm Logout</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to logout?
+                    </div>
+                    <div class="modal-footer">
+                        <asp:Button ID="btnLogoutConfirmed" runat="server" CssClass="btn btn-danger" Text="Logout" OnClick="btnLogoutConfirmed_Click" />
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    </form>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Toastr JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+    <script type="text/javascript">
+
+        function showToast(message, type = 'success') {
+            const toastId = 'toast-' + Math.floor(Math.random() * 10000);
+            const bgColor = type === 'success' ? 'bg-success' :
+                type === 'error' ? 'bg-danger' :
+                    type === 'warning' ? 'bg-warning' : 'bg-primary';
+
+            const toastHTML = `
+            <div id="${toastId}" class="toast align-items-center text-white ${bgColor} border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="3000">
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>`;
+
+            const container = document.getElementById('toastContainer');
+            container.insertAdjacentHTML('beforeend', toastHTML);
+            new bootstrap.Toast(document.getElementById(toastId)).show();
+        }
+
+
+        function confirmDelete() {
+            return confirm("Are you sure you want to delete this employee?");
+        }
+
+        function showDeleteSuccessToast() {
+            toastr.success("Employee deleted successfully!", "Deleted", {
+                timeOut: 3000,
+                progressBar: true,
+                positionClass: "toast-bottom-right"
+            });
+        }
+
+        function showLogoutConfirm() {
+            var myModal = new bootstrap.Modal(document.getElementById('logoutConfirmModal'));
+            myModal.show();
+        }
+
+    </script>
+
+</body>
+</html>
